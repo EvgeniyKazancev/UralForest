@@ -13,8 +13,8 @@ services:
       # --- Django ---
       DJANGO_SECRET_KEY: "3a6bf8ed-28e6-4111-9ba8-0c44be22a69d"
       DJANGO_DEBUG: "False"
-      DJANGO_ALLOWED_HOSTS: "155.212.145.174"
-      DJANGO_CSRF_TRUSTED_ORIGINS: "https://155.212.145.174:5656"
+      DJANGO_ALLOWED_HOSTS: "155.212.147.61"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "https://155.212.147.61:5656"
       # --- База (SQLite в томе /app/data) ---
       DB_NAME: "/app/data/db.sqlite3"
       # --- Администратор (создаётся при первом запуске) ---
