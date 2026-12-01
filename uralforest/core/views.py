@@ -37,7 +37,11 @@ def home(request):
 
 @require_POST
 def lead_create(request):
-    form = LeadForm(request.POST)
+    data = request.POST.copy()
+    data.setdefault("consent", "on")
+    if not data.get("name"):
+        data["name"] = "Клиент"
+    form = LeadForm(data)
     is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
     if form.is_valid():
         lead = form.save()
@@ -85,3 +89,33 @@ def offer(request):
 def contacts(request):
     context = {"lead_form": LeadForm(initial={"kind": LeadRequest.Kind.CONTACT})}
     return render(request, "core/contacts.html", context)
+
+
+def article_list(request):
+    """Useful articles list page."""
+    from .models import Article
+    articles = Article.objects.filter(is_published=True)
+    context = {"articles": articles}
+    return render(request, "core/articles.html", context)
+
+
+def article_detail(request, slug):
+    """Single article page."""
+    from django.shortcuts import get_object_or_404
+    from .models import Article
+    article = get_object_or_404(Article, slug=slug, is_published=True)
+    context = {"article": article}
+    return render(request, "core/article_detail.html", context)
+
+
+def calculator(request):
+    """Lumber calculator page."""
+    from .models import CalculatorPreset
+    presets = CalculatorPreset.objects.filter(is_active=True)
+    context = {"presets": presets}
+    return render(request, "core/calculator.html", context)
+
+
+def construction(request):
+    """House construction section - placeholder."""
+    return render(request, "core/construction.html")

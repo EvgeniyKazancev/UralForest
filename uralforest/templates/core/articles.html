@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Полезные статьи — {{ site.short_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'core:home' %}">Главная</a><span>/</span><span>Статьи</span>
+    </nav>
+</div>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="section__head section__head--left">
+            <h1 class="section__title">Полезные статьи</h1>
+            <p class="section__subtitle">Полезные материалы о пиломатериалах, строительстве и выборе древесины</p>
+        </div>
+        <div class="articles-grid">
+            {% for article in articles %}
+                <a href="{{ article.get_absolute_url }}" class="article-card">
+                    <div class="article-card__media">
+                        {% if article.image %}
+                            <img src="{{ article.image.url }}" alt="{{ article.title }}" loading="lazy">
+                        {% else %}
+                            <span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>
+                        {% endif %}
+                    </div>
+                    <div class="article-card__body">
+                        <h3>{{ article.title }}</h3>
+                        <div class="date">{{ article.published_at|date:"d.m.Y" }}</div>
+                        <p>{{ article.preview|truncatechars:150 }}</p>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="empty-note">Статьи появятся позже.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

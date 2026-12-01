@@ -1,5 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <path d="M24 4 L40 14 V34 L24 44 L8 34 V14 Z" fill="#1f5c34"/>
-  <path d="M24 12 L33 17 V31 L24 36 L15 31 V17 Z" fill="#3f8f52"/>
-  <path d="M24 20 L28 22.5 V28 L24 30.5 L20 28 V22.5 Z" fill="#e8f0e4"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 120" width="600" height="120">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f2417"/>
+      <stop offset="100%" stop-color="#2e7d3f"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10,8)">
+    <polygon points="40,3 63,16 63,45 40,58 17,45 17,16" fill="#2e7d3f"/>
+    <polygon points="40,13 54,22 54,39 40,48 26,39 26,22" fill="#3b9b4f"/>
+    <polygon points="40,25 47,29 47,39 40,43 33,39 33,29" fill="#5dbd6e"/>
+    <polygon points="40,47 63,34 63,63 40,76 17,63 17,34" fill="#1e4a2d"/>
+    <polygon points="40,55 54,47 54,59 40,67 26,59 26,47" fill="#2e7d3f"/>
+    <polygon points="40,64 47,60 47,68 40,72 33,68 33,60" fill="#3b9b4f"/>
+    <rect x="38" y="74" width="4" height="14" fill="#1e4a2d" rx="1"/>
+  </g>
+  <text x="80" y="55" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="34" fill="#0f2417" letter-spacing="-1">TPK</text>
+  <text x="84" y="88" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="20" fill="#2e7d3f" letter-spacing="2.5">URALSKIY LES</text>
 </svg>

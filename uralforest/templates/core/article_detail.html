@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ article.meta_title|default:article.title }} - {{ site.short_name }}{% endblock %}
+{% block description %}{{ article.meta_description|default:article.preview|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'core:home' %}">Главная</a><span>/</span>
+        <a href="{% url 'core:article_list' %}">Статьи</a><span>/</span>
+        <span>{{ article.title }}</span>
+    </nav>
+</div>
+
+<section class="section section--tight">
+    <div class="container">
+        <article class="article-detail">
+            <h1>{{ article.title }}</h1>
+            <div class="article-meta">{{ article.published_at|date:"d.m.Y" }}</div>
+            {% if article.image %}
+                <div class="article-image">
+                    <img src="{{ article.image.url }}" alt="{{ article.title }}" style="width:100%;border-radius:16px">
+                </div>
+            {% endif %}
+            <div class="article-content">
+                {{ article.content|linebreaks }}
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

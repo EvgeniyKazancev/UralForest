@@ -1,13 +1,28 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Каталог пиломатериалов — {{ site.short_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/catalog-page.css' %}?v=3">{% endblock %}
 
 {% block content %}
+<section class="ct-hero">
+    <div class="wrap ct-hero-grid">
+        <div>
+            <div class="ct-eyebrow">Каталог пиломатериалов · Екатеринбург</div>
+            <h1>Пиломатериалы <em>от производителя</em></h1>
+            <p>Доска, брус, брусок и отделочные материалы. Отдельные карточки размеров, расчёт единиц заказа и корзина для спецификации.</p>
+            <a class="ct-btn ct-btn--orange" href="#cats">Смотреть категории</a>
+        </div>
+        <div class="ct-hero-photo">
+            {% if site.hero_image %}<img src="{{ site.hero_image.url }}" alt="Пиломатериалы {{ site.short_name }}">
+            {% else %}<img src="{% static 'img/logo.svg' %}" alt="{{ site.short_name }}" style="object-fit:contain;background:var(--sand);padding:30px">{% endif %}
+        </div>
+    </div>
+</section>
+
 <div class="container">
     <nav class="breadcrumbs">
-        <a href="{% url 'core:home' %}">Главная</a>
-        <span>/</span>
+        <a href="{% url 'core:home' %}">Главная</a><span>/</span>
         {% if current_category %}
             <a href="{% url 'catalog:list' %}">Каталог</a><span>/</span><span>{{ current_category.name }}</span>
         {% else %}
@@ -16,56 +31,101 @@
     </nav>
 </div>
 
-<section class="section section--tight">
-    <div class="container">
-        <div class="section__head section__head--left">
-            <h1 class="section__title">{% if current_category %}{{ current_category.name }}{% else %}Каталог пиломатериалов{% endif %}</h1>
-            {% if current_category and current_category.description %}<p class="section__subtitle">{{ current_category.description }}</p>{% endif %}
-        </div>
-
-        <div class="catalog-layout">
-            <aside class="catalog-sidebar">
-                <h3 class="catalog-sidebar__title">Категории</h3>
-                <ul class="catalog-sidebar__list">
-                    <li><a href="{% url 'catalog:list' %}" class="{% if not current_category %}is-active{% endif %}">Все товары</a></li>
-                    {% for cat in categories %}
-                        <li><a href="{{ cat.get_absolute_url }}" class="{% if current_category and current_category.pk == cat.pk %}is-active{% endif %}">{{ cat.name }}</a></li>
-                    {% endfor %}
-                </ul>
-            </aside>
-
-            <div class="catalog-main">
-                <div class="catalog-toolbar">
-                    <form method="get" class="catalog-search">
-                        {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
-                        <input type="search" name="q" value="{{ query }}" placeholder="Поиск по названию или размеру" class="form-control">
-                        <button type="submit" class="btn btn--primary">Найти</button>
-                    </form>
-                    <form method="get" class="catalog-sort">
-                        {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
-                        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
-                        <select name="sort" class="form-control" onchange="this.form.submit()">
-                            <option value="" {% if not sort %}selected{% endif %}>Сортировка: по умолчанию</option>
-                            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
-                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
-                            <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Название А–Я</option>
-                            <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Название Я–А</option>
-                            <option value="new" {% if sort == 'new' %}selected{% endif %}>Новинки</option>
-                        </select>
-                    </form>
-                </div>
-
-                <p class="catalog-count">Найдено позиций: <strong>{{ products|length }}</strong></p>
-
-                <div class="products-grid products-grid--catalog">
-                    {% for product in products %}
-                        {% include "partials/product_card.html" with product=product %}
-                    {% empty %}
-                        <p class="empty-note">Ничего не найдено. Измените параметры поиска или выберите другую категорию.</p>
-                    {% endfor %}
-                </div>
+<section class="ct-section" id="cats">
+    <div class="wrap">
+        <div class="ct-sec-head">
+            <div>
+                <span class="ct-kicker">Все материалы</span>
+                {% if current_category %}
+                    <h2>{{ current_category.name }}</h2>
+                    {% if current_category.description %}<p>{{ current_category.description|truncatechars:200 }}</p>{% endif %}
+                {% elif query %}
+                    <h2>Поиск: «{{ query }}»</h2>
+                    <p>Найдено позиций: {{ products|length }}</p>
+                {% else %}
+                    <h2>Категории пиломатериалов</h2>
+                    <p>Доска, брус, отделка, фанера, OSB и мебельный щит — по разделам, как в прайсе.</p>
+                {% endif %}
             </div>
         </div>
+
+        <form method="get" class="ct-filterbar">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category.slug }}">{% endif %}
+            <div class="ct-field" style="flex:2">
+                <label for="ct-q">Поиск по каталогу</label>
+                <input id="ct-q" type="search" name="q" value="{{ query }}" placeholder="Доска 50×150, брус, вагонка">
+            </div>
+            <div class="ct-field">
+                <label for="ct-sort">Сортировка товаров</label>
+                <select id="ct-sort" name="sort" onchange="this.form.submit()">
+                    <option value="" {% if not sort %}selected{% endif %}>По умолчанию</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Название А–Я</option>
+                    <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Название Я–А</option>
+                    <option value="new" {% if sort == 'new' %}selected{% endif %}>Новинки</option>
+                </select>
+            </div>
+            <button type="submit" class="ct-btn ct-btn--orange">Найти</button>
+        </form>
+
+        {% if show_groups %}
+            {% for group in catalog_groups %}
+                <div class="ct-group">
+                    <div class="ct-group-head">
+                        <h3>{{ group.title }}</h3>
+                        <span class="ct-more">{{ group.cards|length }} вид{% if group.cards|length > 1 %}а{% endif %}</span>
+                    </div>
+                    <div class="ct-cols4">
+                        {% for card in group.cards %}
+                            <article class="ct-card">
+                                <a href="{{ card.url }}" class="ct-card-media">
+                                    {% if card.image %}<img src="{{ card.image }}" alt="{{ card.name }}" loading="lazy">
+                                    {% else %}<span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>{% endif %}
+                                </a>
+                                <div class="ct-details">
+                                    <span class="ct-tag">{{ card.sizes_count }} позиций</span>
+                                    <h3><a href="{{ card.url }}">{{ card.name }}</a></h3>
+                                    <p>{% if card.description %}{{ card.description|truncatechars:90 }}{% else %}Размеры, подробные характеристики, выбор единиц и расчёт заказа.{% endif %}</p>
+                                    {% if card.rate %}<div class="ct-price">от {{ card.rate|floatformat:0|intcomma }} ₽{% if card.unit %} <small>/ {{ card.unit }}</small>{% endif %}</div>{% endif %}
+                                    <div class="ct-actions">
+                                        <a class="ct-btn ct-btn--orange" href="{{ card.url }}">Размеры и цены</a>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="ct-cols4">
+                {% for product in products %}
+                    <article class="ct-card">
+                        <a href="{{ product.get_absolute_url }}" class="ct-card-media">
+                            {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}<span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>{% endif %}
+                        </a>
+                        <div class="ct-details">
+                            {% if product.size %}<span class="ct-tag">{{ product.size }} мм</span>{% endif %}
+                            <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                            <p>{{ product.wood_type|default:product.short_description|truncatechars:90 }}</p>
+                            <div class="ct-price">{{ product.price|floatformat:0|intcomma }} ₽ <small>/ {{ product.get_unit_display }}</small></div>
+                            <div class="ct-actions">
+                                <a class="ct-btn ct-btn--outline" href="{{ product.get_absolute_url }}">Подробнее</a>
+                                <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-cart" style="flex:1;display:flex">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="ct-btn ct-btn--orange" style="width:100%">В корзину</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="ct-empty" style="grid-column:1/-1">Ничего не найдено. Измените параметры поиска или выберите другую категорию.</div>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

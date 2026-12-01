@@ -4,66 +4,57 @@
         <div class="container topbar__inner">
             <div class="topbar__contacts">
                 {% for phone in site.phones %}
-                    <a href="tel:{{ phone|cut:' '|cut:'('|cut:')'|cut:'-' }}" class="topbar__phone">{{ phone }}</a>
+                    <a href="tel:{{ phone|cut:' '|cut:'('|cut:')'|cut:'-' }}" class="topbar__phone">
+                        <svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M1.5 1.5h3.5l1 2.5-2 1.5a11 11 0 006 6l1.5-2 2.5 1v3.5a1 1 0 01-1 1A13 13 0 01.5 2.5a1 1 0 011-1z"/></svg>
+                        {{ phone }}
+                    </a>
                 {% endfor %}
-                <a href="mailto:{{ site.email }}" class="topbar__email">{{ site.email }}</a>
+                <a href="mailto:{{ site.email }}" class="topbar__email">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h12a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V4a1 1 0 011-1zm.3 1.5L8 9.5l5.7-5-1-.5L8 7.1 2.7 4l-.4.5z"/></svg>
+                    {{ site.email }}
+                </a>
             </div>
             <div class="topbar__meta">
-                {% if site.address %}<span class="topbar__addr">{{ site.address }}</span>{% endif %}
-                {% if site.work_hours %}<span class="topbar__hours">{{ site.work_hours }}</span>{% endif %}
+                {% if site.work_hours %}<span>{{ site.work_hours }}</span>{% endif %}
+                <span>{{ site.address }}</span>
             </div>
         </div>
     </div>
-
     <div class="header__main">
         <div class="container header__inner">
             <a href="{% url 'core:home' %}" class="logo">
-                {% if site.logo %}
-                    <img src="{{ site.logo.url }}" alt="{{ site.company_name }}" class="logo__img">
-                {% else %}
-                    <span class="logo__mark">
-                        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-                            <path d="M24 4 L40 14 V34 L24 44 L8 34 V14 Z" fill="#1f5c34"/>
-                            <path d="M24 12 L33 17 V31 L24 36 L15 31 V17 Z" fill="#3f8f52"/>
-                            <path d="M24 20 L28 22.5 V28 L24 30.5 L20 28 V22.5 Z" fill="#e8f0e4"/>
-                        </svg>
-                    </span>
-                    <span class="logo__text">
-                        <strong>{{ site.short_name }}</strong>
-                        <small>пиломатериалы в Екатеринбурге</small>
-                    </span>
-                {% endif %}
+                <img src="{% static 'img/logo.svg' %}" alt="{{ site.short_name }}" class="logo__img">
+                <span class="logo__text">
+                    <strong>{{ site.short_name }}</strong>
+                    <small>{{ site.tagline }}</small>
+                </span>
             </a>
-
             <nav class="nav" id="nav">
-                <div class="nav__item nav__item--has-dropdown">
-                    <a href="{% url 'catalog:list' %}">Каталог</a>
+                <div class="nav__item nav__item--sub">
+                    <a href="{% url 'catalog:list' %}" class="nav__link nav__link--catalog"><span class="nav__burger" aria-hidden="true"><span></span><span></span><span></span></span>Каталог</a>
                     <div class="nav__dropdown">
                         {% for cat in nav_categories %}
                             <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
                         {% endfor %}
                     </div>
                 </div>
-                <a href="{% url 'core:home' %}#services">Услуги</a>
-                <a href="{% url 'core:home' %}#why-us">Почему мы</a>
-                <a href="{% url 'core:home' %}#how-we-work">Как работаем</a>
-                <a href="{% url 'core:home' %}#reviews">Отзывы</a>
-                <a href="{% url 'core:home' %}#faq">Вопросы</a>
-                <a href="{% url 'core:contacts' %}">Контакты</a>
+                <a href="{% url 'core:home' %}#services" class="nav__link">Услуги</a>
+                <a href="{% url 'core:home' %}#why-us" class="nav__link">Почему мы</a>
+                <a href="{% url 'core:home' %}#how-work" class="nav__link">Как работаем</a>
+                <a href="{% url 'core:article_list' %}" class="nav__link">Полезные статьи</a>
+                <a href="{% url 'core:construction' %}" class="nav__link">Строительство</a>
+                <a href="{% url 'core:home' %}#reviews" class="nav__link">Отзывы</a>
+                <a href="{% url 'core:contacts' %}" class="nav__link">Контакты</a>
             </nav>
-
             <div class="header__actions">
                 <a href="{% url 'cart:detail' %}" class="cart-link" aria-label="Корзина">
-                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6.2 6l1 5h9.2l1.6-5H6.2ZM3 4h2.2l.6 3H21l-2.4 7.2a2 2 0 0 1-1.9 1.3H7.7a2 2 0 0 1-2-1.6L4.1 5H3V4Z"/></svg>
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 18a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zM6.2 6l1 5h9.2l1.6-5H6.2zM3 4h2.2l.6 3H21l-2.4 7.2a2 2 0 01-1.9 1.3H7.7a2 2 0 01-2-1.6L4.1 5H3V4z"/></svg>
                     <span class="cart-link__count" data-cart-count>{{ cart|length }}</span>
                 </a>
-                <button type="button" class="btn btn--outline" data-modal-open="callback">Заказать звонок</button>
-                <button type="button" class="burger" id="burger" aria-label="Меню">
-                    <span></span><span></span><span></span>
-                </button>
+                <button type="button" class="btn btn--outline btn--sm" data-modal-open="callback" style="font-size:.85rem">Заказать звонок</button>
+                <button type="button" class="burger" id="burger"><span></span><span></span><span></span></button>
             </div>
         </div>
     </div>
 </header>
-
 {% include "partials/callback_modal.html" %}

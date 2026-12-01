@@ -1,5 +1,7 @@
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
+from django.urls import reverse
 
 phone_validator = RegexValidator(
     regex=r"^\+?[0-9\s\-()]{7,20}$",
@@ -40,6 +42,10 @@ class SiteSettings(SingletonModel):
     email = models.EmailField("E-mail", default="Ural_forest@bk.ru")
 
     whatsapp = models.CharField("WhatsApp (номер или ссылка)", max_length=200, blank=True, default="+79502021933")
+    max_channel = models.CharField(
+        "MAX (ссылка на канал)", max_length=300, blank=True,
+        help_text="Ссылка на канал в мессенджере MAX, например https://max.ru/ваш_канал. Кнопка MAX на главной появится только после заполнения.",
+    )
     telegram = models.CharField("Telegram (ссылка или @ник)", max_length=200, blank=True)
     vk = models.CharField("ВКонтакте", max_length=200, blank=True)
     ok = models.CharField("Одноклассники", max_length=200, blank=True)
@@ -217,7 +223,7 @@ class LeadRequest(models.Model):
 
     class ContactMethod(models.TextChoices):
         PHONE = "phone", "Звонок"
-        WHATSAPP = "whatsapp", "WhatsApp"
+        MAX = "max", "MAX"
         TELEGRAM = "telegram", "Telegram"
 
     kind = models.CharField("Тип заявки", max_length=20, choices=Kind.choices, default=Kind.CALC)
@@ -240,3 +246,55 @@ class LeadRequest(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.name} ({self.phone})"
+
+class Article(models.Model):
+    title = models.CharField("Название", max_length=250)
+    slug = models.SlugField("URL", max_length=280, unique=True, blank=True)
+    image = models.ImageField("Изображение", upload_to="articles/", blank=True, null=True)
+    preview = models.TextField("Превью", blank=True)
+    content = models.TextField("Содержание")
+    is_published = models.BooleanField("Опубликовано", default=True)
+    published_at = models.DateTimeField("Дата публикации", default=timezone.now)
+    created_at = models.DateTimeField("Создано", auto_now_add=True)
+    meta_title = models.CharField("SEO: Title", max_length=200, blank=True)
+    meta_description = models.CharField("SEO: Description", max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-published_at"]
+        verbose_name = "Статья"
+        verbose_name_plural = "Полезные статьи"
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        from core.utils import make_slug
+        if not self.slug:
+            self.slug = make_slug(self.title)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse("core:article_detail", args=[self.slug])
+
+
+class CalculatorPreset(models.Model):
+    name = models.CharField("Название", max_length=200)
+    description = models.CharField("Описание", max_length=300, blank=True)
+    thickness = models.PositiveIntegerField("Толщина, мм", default=50)
+    width = models.PositiveIntegerField("Ширина, мм", default=150)
+    length = models.PositiveIntegerField("Длина, мм", default=6000)
+    price_per_m3 = models.DecimalField("Цена за м³", max_digits=12, decimal_places=2, default=15000)
+    order = models.PositiveIntegerField("Порядок", default=0)
+    is_active = models.BooleanField("Показывать", default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "Пресет калькулятора"
+        verbose_name_plural = "Пресеты калькулятора"
+
+    def __str__(self):
+        n = self.name
+        t = self.thickness
+        w = self.width
+        l = self.length
+        return f"{n} ({t}x{w}x{l})"

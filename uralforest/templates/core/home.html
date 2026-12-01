@@ -1,13 +1,12 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static humanize %}
 
 {% block title %}{{ site.meta_title|default:site.company_name }} — пиломатериалы в Екатеринбурге{% endblock %}
-
 {% block content %}
-
-<section class="hero" {% if site.hero_image %}style="background-image:linear-gradient(90deg, rgba(20,45,28,.85), rgba(20,45,28,.45)), url('{{ site.hero_image.url }}');"{% endif %}>
+<section class="hero">
     <div class="container hero__inner">
         <div class="hero__content">
+            <p class="hero__kicker">Собственное производство · Екатеринбург</p>
             <h1 class="hero__title">{{ site.hero_title }}</h1>
             <p class="hero__subtitle">{{ site.hero_subtitle }}</p>
             <ul class="hero__badges">
@@ -17,21 +16,54 @@
                 <li>Помощь в подборе материала</li>
             </ul>
             <div class="hero__actions">
-                <a href="#calc" class="btn btn--primary btn--lg">Получить расчёт</a>
-                {% if site.whatsapp_link %}<a href="{{ site.whatsapp_link }}" target="_blank" rel="noopener" class="btn btn--ghost btn--lg">Написать в WhatsApp</a>{% endif %}
+                <a href="{% url 'core:calculator' %}" class="btn btn--primary btn--lg">Калькулятор</a>
+                <a href="{% url 'catalog:list' %}" class="btn btn--ghost btn--lg">Смотреть каталог</a>
+                {% if site.max_channel %}<a href="{{ site.max_channel }}" target="_blank" rel="noopener" class="btn btn--white btn--lg">MAX</a>{% endif %}
             </div>
         </div>
-        <div class="hero__form" id="calc">
-            <h3 class="hero__form-title">Расчёт заказа</h3>
-            <p class="hero__form-sub">Оставьте заявку — перезвоним и назовём цену</p>
-            {% include "partials/lead_form.html" with kind="calc" button="Получить расчёт" %}
+        <div class="hero__media">
+            {% if site.hero_image %}
+                <img src="{{ site.hero_image.url }}" alt="{{ site.hero_title }}">
+            {% elif categories.0.image %}
+                <img src="{{ categories.0.image.url }}" alt="{{ site.hero_title }}">
+            {% elif products.0.image %}
+                <img src="{{ products.0.image.url }}" alt="{{ site.hero_title }}">
+            {% else %}
+                <img src="{% static 'img/logo.svg' %}" alt="{{ site.short_name }}" style="object-fit:contain;background:var(--sand);padding:40px">
+            {% endif %}
+            <div class="hero__float">
+                <span class="hero__float-icon"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 2L2 7v3c0 5.5 3.8 10.7 10 12 6.2-1.3 10-6.5 10-12V7l-10-5zm-1 13l-4-4 1.4-1.4L11 12.2l5.6-5.6L18 8l-7 7z"/></svg></span>
+                <div>
+                    <strong>Контроль качества</strong>
+                    <small>Геометрия и влажность каждой партии проверяются перед отгрузкой</small>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
+<div class="hero-tail">
+    <div class="container">
+        <div class="quick-panel" id="calc">
+            <div class="quick-panel__label">
+                <strong>Быстрый расчёт заказа</strong>
+                <small>Оставьте телефон — перезвоним и назовём цену</small>
+            </div>
+            {% include "partials/lead_form.html" with kind="calc" compact=True phone_only=True button="Расчёт" %}
+        </div>
+    </div>
+</div>
+
 <section class="section" id="catalog">
     <div class="container">
+        <div class="metrics">
+            <div class="metric"><strong>10+ лет</strong><small>опыта в пиломатериалах</small></div>
+            <div class="metric"><strong>500+</strong><small>довольных клиентов</small></div>
+            <div class="metric"><strong>1–3 дня</strong><small>доставка по городу и области</small></div>
+            <div class="metric"><strong>ГОСТ</strong><small>контроль качества продукции</small></div>
+        </div>
         <div class="section__head">
+            <p class="section__eyebrow">Каталог</p>
             <h2 class="section__title">Каталог пиломатериалов</h2>
             <p class="section__subtitle">Основные категории продукции собственного производства</p>
         </div>
@@ -42,13 +74,13 @@
                         {% if cat.image %}
                             <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
                         {% else %}
-                            <span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#9db8a3" d="M4 4h16v16H4V4Zm2 2v9l3-3 3 4 2-2 4 5H6V6Z"/></svg></span>
+                            <span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>
                         {% endif %}
                     </div>
                     <div class="category-card__body">
                         <h3>{{ cat.name }}</h3>
                         <p>{{ cat.short_description|default:cat.description|truncatechars:90 }}</p>
-                        <span class="link-more">Смотреть товары →</span>
+                        <span style="color:var(--g6);font-weight:600">Смотреть товары &rarr;</span>
                     </div>
                 </a>
             {% empty %}
@@ -74,34 +106,75 @@
                 {% endfor %}
             {% endfor %}
         </div>
-        <div class="section__cta">
-            <a href="{% url 'catalog:list' %}" class="btn btn--outline btn--lg">Весь каталог</a>
+        <div style="text-align:center;margin-top:28px">
+            <a href="{% url 'catalog:list' %}" class="btn btn--outline">Смотреть весь каталог</a>
         </div>
     </div>
 </section>
 {% endif %}
 
+<section class="section calc-band" id="calculator-band">
+    <div class="container calc-layout">
+        <div class="calc-copy">
+            <p class="section__eyebrow" style="color:#a3ceb1">Удобный инструмент</p>
+            <h2>Калькулятор пиломатериалов прямо на главной странице</h2>
+            <p>Выберите материал, породу, сечение и длину. Калькулятор покажет объём партии, площадь и ориентировочную стоимость по стартовой цене категории.</p>
+            <ul class="calc-bullets">
+                <li>Расчёт одной или нескольких позиций</li>
+                <li>28 видов пиломатериалов</li>
+                <li>Спецификация и заявка менеджеру</li>
+            </ul>
+            <a class="btn btn--ghost btn--lg" href="{% url 'core:calculator' %}">Открыть калькулятор &rarr;</a>
+        </div>
+        <div class="calc-widget">
+            <h3>Рассчитать партию</h3>
+            <div class="calc-widget__grid">
+                <label class="calc-field calc-field--full"><span>Тип пиломатериала</span>
+                    <select id="hc-cat" class="form-control">
+                        <option value="16500" data-unit="м³">Доска обрезная</option>
+                        <option value="23000" data-unit="м³">Доска строганая</option>
+                        <option value="16500" data-unit="м³">Брус обрезной</option>
+                        <option value="23500" data-unit="м³">Брус строганый</option>
+                        <option value="600" data-unit="м²">Вагонка штиль</option>
+                        <option value="720" data-unit="м²">Имитация бруса</option>
+                        <option value="1150" data-unit="м²">Половая доска</option>
+                        <option value="950" data-unit="м²">Планкен</option>
+                        <option value="1490" data-unit="м²">Террасная доска</option>
+                    </select>
+                </label>
+                <label class="calc-field"><span>Толщина, мм</span><input id="hc-t" type="number" class="form-control" value="50" min="1" max="500"></label>
+                <label class="calc-field"><span>Ширина, мм</span><input id="hc-w" type="number" class="form-control" value="150" min="1" max="500"></label>
+                <label class="calc-field"><span>Длина, мм</span><input id="hc-l" type="number" class="form-control" value="6000" min="1" max="12000"></label>
+                <label class="calc-field calc-field--full"><span>Количество, шт.</span><input id="hc-q" type="number" class="form-control" value="22" min="1" max="99999"></label>
+            </div>
+            <div class="calc-res">
+                <div class="calc-res__box"><span>Объём партии</span><strong id="hc-vol">—</strong></div>
+                <div class="calc-res__box"><span>Лицевая площадь</span><strong id="hc-area">—</strong></div>
+                <div class="calc-res__box calc-res__box--cost"><span>Ориентировочно от</span><strong id="hc-cost">—</strong></div>
+            </div>
+            <div class="calc-widget__foot">
+                <small id="hc-note">Ставка категории: от 16 500 ₽/м³. Для финального заказа цену согласовывают по комплектации.</small>
+                <a href="{% url 'core:calculator' %}" class="btn btn--primary">Калькулятор &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+
 {% if services %}
 <section class="section" id="services">
     <div class="container">
         <div class="section__head">
-            <h2 class="section__title">Дополнительные услуги</h2>
-            <p class="section__subtitle">Доставка, распил, опт и подбор материалов</p>
+            <h2 class="section__title">Услуги</h2>
+            <p class="section__subtitle">Дополнительные услуги для наших клиентов</p>
         </div>
         <div class="services-grid">
-            {% for service in services %}
+            {% for svc in services %}
                 <article class="service-card">
-                    <div class="service-card__media">
-                        {% if service.image %}
-                            <img src="{{ service.image.url }}" alt="{{ service.title }}" loading="lazy">
-                        {% else %}
-                            <span class="img-placeholder"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#9db8a3" d="M4 4h16v16H4V4Zm2 2v9l3-3 3 4 2-2 4 5H6V6Z"/></svg></span>
-                        {% endif %}
+                    <div class="service-card__icon">
+                        <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2L2 7v3c0 5.5 3.8 10.7 10 12 6.2-1.3 10-6.5 10-12V7l-10-5z"/></svg>
                     </div>
-                    <div class="service-card__body">
-                        <h3>{{ service.title }}</h3>
-                        <p>{{ service.text }}</p>
-                    </div>
+                    <h3>{{ svc.title }}</h3>
+                    <p>{{ svc.text }}</p>
                 </article>
             {% endfor %}
         </div>
@@ -113,15 +186,19 @@
 <section class="section section--muted" id="why-us">
     <div class="container">
         <div class="section__head">
-            <h2 class="section__title">Почему мы</h2>
-            <p class="section__subtitle">Работаем от производителя без посреднических наценок</p>
+            <h2 class="section__title">Почему выбирают нас</h2>
+            <p class="section__subtitle">Причины выбрать нас</p>
         </div>
         <div class="advantages-grid">
             {% for adv in advantages %}
-                <div class="advantage">
-                    <div class="advantage__icon">{{ forloop.counter|stringformat:"02d" }}</div>
-                    <h3>{{ adv.title }}</h3>
-                    <p>{{ adv.text }}</p>
+                <div class="advantage-card">
+                    <div class="advantage-card__icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </div>
+                    <div>
+                        <h3>{{ adv.title }}</h3>
+                        <p>{{ adv.text }}</p>
+                    </div>
                 </div>
             {% endfor %}
         </div>
@@ -133,8 +210,8 @@
 <section class="section" id="how-we-work">
     <div class="container">
         <div class="section__head">
-            <h2 class="section__title">Как мы работаем</h2>
-            <p class="section__subtitle">От заявки до отгрузки</p>
+            <h2 class="section__title">Как работаем</h2>
+            <p class="section__subtitle">4 шага от заявки до доставки</p>
         </div>
         <div class="steps">
             {% for step in work_steps %}
@@ -150,7 +227,7 @@
 {% endif %}
 
 {% if applications %}
-<section class="section section--muted" id="applications">
+<section class="section section--muted">
     <div class="container">
         <div class="section__head">
             <h2 class="section__title">Где применяют</h2>
@@ -160,18 +237,12 @@
             {% for app in applications %}
                 <article class="application-card">
                     <div class="application-card__media">
-                        {% if app.image %}
-                            <img src="{{ app.image.url }}" alt="{{ app.title }}" loading="lazy">
-                        {% else %}
-                            <span class="img-placeholder"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#9db8a3" d="M4 4h16v16H4V4Zm2 2v9l3-3 3 4 2-2 4 5H6V6Z"/></svg></span>
-                        {% endif %}
+                        {% if app.image %}<img src="{{ app.image.url }}" alt="{{ app.title }}" loading="lazy">
+                        {% else %}<span class="img-placeholder"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>{% endif %}
                     </div>
                     <div class="application-card__body">
                         <h3>{{ app.title }}</h3>
                         <p>{{ app.text }}</p>
-                        {% if app.tag_list %}
-                            <ul class="tags">{% for tag in app.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>
-                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
@@ -190,14 +261,12 @@
         <div class="reviews-grid">
             {% for review in reviews %}
                 <blockquote class="review">
-                    <div class="review__stars">{% for _ in "12345"|slice:review.rating %}★{% endfor %}</div>
+                    <div class="review__stars">{% for _ in "12345"|slice:review.rating %}&#9733;{% endfor %}</div>
                     <p class="review__text">{{ review.text }}</p>
                     <footer class="review__author">
                         <strong>{{ review.name }}</strong>
                         {% if review.role %}<span>{{ review.role }}</span>{% endif %}
-                        {% if review.location %}<span>{{ review.location }}</span>{% endif %}
                     </footer>
-                    {% if review.products %}<p class="review__products">{{ review.products }}</p>{% endif %}
                 </blockquote>
             {% endfor %}
         </div>
@@ -209,7 +278,7 @@
 <section class="section section--muted" id="faq">
     <div class="container">
         <div class="section__head">
-            <h2 class="section__title">Вопросы и ответы</h2>
+            <h2 class="section__title">FAQ</h2>
         </div>
         <div class="faq">
             {% for faq in faqs %}
@@ -227,7 +296,7 @@
     <div class="container contacts-grid">
         <div class="contacts__info">
             <h2 class="section__title">Нужен расчёт или отгрузка?</h2>
-            <p class="contacts__lead">Оставьте телефон — перезвоним, посчитаем объём и скажем срок отгрузки. Если удобнее написать — мы в WhatsApp.</p>
+            <p class="contacts__lead">Оставьте телефон — перезвоним, посчитаем объём и скажем срок отгрузки. Если удобнее написать — мы в MAX.</p>
             <ul class="contacts__list">
                 <li><span>Телефоны</span>
                     {% for phone in site.phones %}
@@ -241,7 +310,7 @@
             {% if site.map_embed %}<div class="contacts__map">{{ site.map_embed|safe }}</div>{% endif %}
         </div>
         <div class="contacts__form">
-            {% include "partials/lead_form.html" with kind="calc" title="Оставить заявку" button="Отправить заявку" %}
+            {% include "partials/lead_form.html" with kind="calc" title="Оставить заявку" button="Отправить" %}
         </div>
     </div>
 </section>

@@ -1,10 +1,10 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve as media_serve
 
-admin.site.site_header = "ООО ТПК «Уральский лес» — панель управления"
+admin.site.site_header = "ТПК Уральский лес — админ-панель"
 admin.site.site_title = "Уральский лес"
 admin.site.index_title = "Управление сайтом"
 

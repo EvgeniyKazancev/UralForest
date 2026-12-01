@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% load static humanize %}
 
 {% block title %}{{ category.meta_title|default:category.name }} — {{ site.short_name }}{% endblock %}
 {% block description %}{{ category.meta_description }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/catalog-page.css' %}?v=3">{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -12,20 +14,51 @@
     </nav>
 </div>
 
-<section class="section section--tight">
-    <div class="container">
-        <div class="section__head section__head--left">
-            <h1 class="section__title">{{ category.name }}</h1>
-            {% if category.description %}<div class="category-desc">{{ category.description|linebreaks }}</div>{% endif %}
+<section class="ct-section" style="padding-top:12px">
+    <div class="wrap">
+        <div class="ct-sec-head">
+            <div>
+                <span class="ct-kicker">Размеры и цены</span>
+                <h2>{{ category.name }}</h2>
+                {% if category.description %}<p>{{ category.description|truncatechars:220 }}</p>{% endif %}
+            </div>
         </div>
 
-        <div class="products-grid products-grid--catalog">
+        <div class="ct-cols4">
             {% for product in products %}
-                {% include "partials/product_card.html" with product=product %}
+                <article class="ct-card">
+                    <a href="{{ product.get_absolute_url }}" class="ct-card-media">
+                        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}<span class="img-placeholder"><svg viewBox="0 0 24 24" width="44" height="44"><path fill="#8fd69d" d="M4 4h16v16H4V4zm2 2v9l3-3 3 4 2-2 4 5H6V6z"/></svg></span>{% endif %}
+                    </a>
+                    <div class="ct-details">
+                        {% if product.size %}<span class="ct-tag">{{ product.size }} мм</span>{% endif %}
+                        <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                        <p>{{ product.wood_type|default:product.short_description|truncatechars:90 }}</p>
+                        <div class="ct-price">{{ product.price|floatformat:0|intcomma }} ₽ <small>/ {{ product.get_unit_display }}</small></div>
+                        <div class="ct-actions">
+                            <a class="ct-btn ct-btn--outline" href="{{ product.get_absolute_url }}">Подробнее</a>
+                            <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-cart" style="flex:1;display:flex">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="ct-btn ct-btn--orange" style="width:100%">В корзину</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
             {% empty %}
-                <p class="empty-note">В этой категории пока нет товаров.</p>
+                <div class="ct-empty" style="grid-column:1/-1">В этой категории пока нет товаров.</div>
             {% endfor %}
         </div>
+
+        {% if page.paginator.num_pages > 1 %}
+            <div class="ct-pager">
+                {% if page.has_previous %}<a href="?page={{ page.previous_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">&larr; Назад</a>{% endif %}
+                <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a href="?page={{ page.next_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Вперёд &rarr;</a>{% endif %}
+            </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

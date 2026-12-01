@@ -1,6 +1,8 @@
 from django.contrib import admin
 
 from .models import (
+    Article,
+    CalculatorPreset,
     Advantage,
     Application,
     FAQ,
@@ -18,7 +20,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
         ("Бренд", {"fields": ("company_name", "short_name", "logo", "tagline")}),
         ("Контакты", {"fields": ("phone1", "phone2", "phone3", "email", "work_hours")}),
-        ("Мессенджеры и соцсети", {"fields": ("whatsapp", "telegram", "vk", "ok")}),
+        ("Мессенджеры и соцсети", {"fields": ("max_channel", "whatsapp", "telegram", "vk", "ok")}),
         ("Адрес и карта", {"fields": ("address", "legal_address", "map_embed")}),
         ("Реквизиты", {"fields": ("inn", "ogrn", "kpp")}),
         ("Первый экран", {"fields": ("hero_title", "hero_subtitle", "hero_image")}),
@@ -85,3 +87,27 @@ class LeadRequestAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_published", "published_at", "created_at")
+    list_editable = ("is_published",)
+    list_filter = ("is_published", "published_at")
+    search_fields = ("title", "preview", "content")
+    prepopulated_fields = {"slug": ("title",)}
+    date_hierarchy = "published_at"
+    fieldsets = (
+        ("Content", {"fields": ("title", "slug", "image", "preview", "content")}),
+        ("Publishing", {"fields": ("is_published", "published_at")}),
+        ("SEO", {"fields": ("meta_title", "meta_description")}),
+    )
+
+
+@admin.register(CalculatorPreset)
+class CalculatorPresetAdmin(admin.ModelAdmin):
+    list_display = ("name", "thickness", "width", "length", "price_per_m3", "order", "is_active")
+    list_editable = ("price_per_m3", "order", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name", "description")

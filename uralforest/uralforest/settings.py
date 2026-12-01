@@ -1,4 +1,4 @@
-"""
+﻿"""
 Django settings for uralforest project.
 
 Сайт продажи пиломатериалов в Екатеринбурге — ООО ТПК «Уральский лес».
@@ -148,7 +148,7 @@ PAYMENTS_ENABLED = env_bool("PAYMENTS_ENABLED", False)
 
 
 # Название и контакты по умолчанию (переопределяются в админке)
-SITE_NAME = "ООО ТПК «Уральский лес»"
+SITE_NAME = "ТПК Уральский лес"
 SITE_SHORT_NAME = "Уральский лес"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Ural_forest@bk.ru")
 

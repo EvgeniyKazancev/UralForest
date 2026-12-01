@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Калькулятор пиломатериалов — {{ site.short_name }}{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="{% static 'css/calculator.css' %}?v=1">{% endblock %}
+
+{% block content %}
+<section class="pc-hero">
+    <div class="wrap">
+        <div class="pc-eyebrow">{{ site.short_name }} · Производство и поставка · Екатеринбург</div>
+        <h1>Рассчитайте пиломатериалы за пару минут</h1>
+        <p>Выберите продукцию, размер из каталога и нужное количество. Калькулятор рассчитает кубатуру, площадь, погонные метры, количество досок и ориентировочную стоимость.</p>
+        <div class="pc-tags"><span>28 видов пиломатериалов</span><span>Сечения и размеры</span><span>Цена за м³, м² или штуку</span><span>Спецификация нескольких товаров</span></div>
+    </div>
+</section>
+
+<div class="pc-page">
+<main class="pc-main wrap">
+    <section id="materials">
+        <div class="pc-intro">
+            <div><span class="pc-step">Шаг 1</span><h2>Выберите материал</h2></div>
+            <div class="pc-muted pc-micro">Категории и стартовые ставки</div>
+        </div>
+        <div class="pc-cats" id="pc-cats"></div>
+    </section>
+
+    <div class="pc-layout">
+        <section class="pc-panel pc-pad" id="calculator">
+            <div class="pc-panel-title"><div><div class="pc-step">Шаг 2</div><h2>Параметры расчёта</h2></div></div>
+            <div class="pc-fields">
+                <div class="pc-field pc-full"><label class="pc-label" for="pc-type">Продукция</label><select id="pc-type"></select></div>
+                <div class="pc-field"><label class="pc-label" for="pc-wood">Порода</label><select id="pc-wood"></select></div>
+                <div class="pc-field"><label class="pc-label" for="pc-section" id="pc-section-label">Сечение, мм</label><select id="pc-section"></select></div>
+                <div class="pc-field"><label class="pc-label" for="pc-length" id="pc-length-label">Длина</label><select id="pc-length"></select></div>
+            </div>
+            <hr class="pc-sep">
+            <span class="pc-step">Шаг 3</span>
+            <h3 style="margin:8px 0 10px">Сколько нужно материала?</h3>
+            <div class="pc-measure" id="pc-measure" role="group" aria-label="Способ расчёта">
+                <button type="button" data-mode="pcs" class="active">В штуках</button>
+                <button type="button" data-mode="cube">В м³</button>
+                <button type="button" data-mode="area">По площади, м²</button>
+                <button type="button" data-mode="linear">По длине, п. м.</button>
+            </div>
+            <div class="pc-countrow">
+                <div class="pc-field"><label class="pc-label" for="pc-need" id="pc-need-label">Количество, шт</label><input id="pc-need" type="number" min="0.001" max="1000000" step="any" value="10"></div>
+                <div class="pc-field"><label class="pc-label" for="pc-reserve">Запас на подрезку, %</label><input id="pc-reserve" type="number" min="0" max="100" step="1" value="0"></div>
+            </div>
+            <div class="pc-note" id="pc-note">Объём рассчитывается по фактическому сечению. Количество штук всегда округляется вверх до целого.</div>
+            <p class="pc-warn" id="pc-warn" role="alert"></p>
+        </section>
+
+        <aside class="pc-panel pc-results" id="pc-result">
+            <div class="pc-ribbon">
+                <span class="pc-step">Результат</span>
+                <h2 id="pc-res-cat">—</h2>
+                <div class="pc-muted pc-micro" id="pc-res-spec">—</div>
+            </div>
+            <div class="pc-results-body">
+                <div class="pc-muted pc-micro">Стоимость материала по цене от</div>
+                <div class="pc-price" id="pc-total">—</div>
+                <div class="pc-muted pc-micro" id="pc-rate">—</div>
+                <div class="pc-metrics">
+                    <div class="pc-metric"><small>Понадобится</small><b id="pc-pieces">—</b></div>
+                    <div class="pc-metric"><small>Объём партии</small><b id="pc-cubic">—</b></div>
+                    <div class="pc-metric"><small>Площадь покрытия</small><b id="pc-area">—</b></div>
+                    <div class="pc-metric"><small>Погонные метры</small><b id="pc-linear">—</b></div>
+                </div>
+                <p class="pc-notice">Сумма рассчитана по стартовой ставке категории. Доставка и дополнительные услуги не включены. Финальную цену менеджер подтвердит по комплектации.</p>
+                <div class="pc-actions">
+                    <button class="pc-pill" id="pc-add" type="button">+ В спецификацию</button>
+                    <a class="pc-outline" href="#specification" style="text-align:center">Смотреть список</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <section class="pc-panel pc-spec" id="specification">
+        <div class="pc-spec-header">
+            <div>
+                <span class="pc-step">Смета по материалам</span>
+                <h2>Ваша спецификация</h2>
+                <p class="pc-muted pc-micro">Добавляйте несколько разных размеров и материалов — расчёт суммируется.</p>
+            </div>
+            <div class="pc-tools"><button class="pc-outline" id="pc-csv" type="button">Скачать Excel / CSV</button></div>
+        </div>
+        <div id="pc-spec-body"><div class="pc-empty">Пока ничего не добавлено. Рассчитайте первую позицию выше.</div></div>
+        <div class="pc-spec-total" id="pc-spec-total" hidden><span>Итого по спецификации</span><strong id="pc-spec-sum">0 ₽</strong></div>
+        <div class="pc-tools" style="margin-top:13px">
+            <button class="pc-outline" id="pc-clear" type="button">Очистить спецификацию</button>
+            <button class="pc-pill" id="pc-send" type="button">Отправить заявку менеджеру</button>
+        </div>
+    </section>
+
+    <section class="pc-faq">
+        <h2>Как работает расчёт</h2>
+        <div class="pc-faq-grid">
+            <article><h3>Доска и брус — в кубометрах</h3><p>Толщина × ширина × длина переводятся из миллиметров в метры. Объём одной доски умножается на число штук и ставку за м³.</p></article>
+            <article><h3>Вагонка, планкен, пол — в м²</h3><p>Площадь считается по ширине доски. Если известна площадь, рассчитывается число целых досок, затем общая площадь и стоимость.</p></article>
+            <article><h3>Брусок и погонаж — в погонных метрах</h3><p>Сумма рассчитывается по длине и ставке за погонный метр. Кубатура и количество штук также показываются в спецификации.</p></article>
+        </div>
+    </section>
+</main>
+</div>
+
+<div class="modal" id="pc-modal">
+    <div class="modal__overlay" data-pc-close></div>
+    <div class="modal__dialog">
+        <button type="button" class="modal__close" data-pc-close>&times;</button>
+        <h3 class="modal__title">Отправить спецификацию</h3>
+        <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Менеджер получит список материалов и свяжется с вами для подтверждения цены.</p>
+        <form action="{% url 'core:lead' %}" method="post" class="lead-form" data-lead-form id="pc-lead">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="calc">
+            <input type="hidden" name="message" id="pc-lead-message">
+            <input type="text" name="name" placeholder="Ваше имя" class="form-control" required>
+            <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="form-control" data-phone required>
+            <label class="checkbox"><input type="checkbox" name="consent" checked required><span>Согласен на обработку персональных данных</span></label>
+            <button type="submit" class="btn btn--primary btn--block">Отправить заявку</button>
+            <p class="lead-form__note" data-lead-note hidden></p>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/calc-data.js' %}?v=1"></script>
+<script src="{% static 'js/calculator.js' %}?v=2"></script>
+{% endblock %}

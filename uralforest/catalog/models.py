@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Min
 from django.urls import reverse
 
 from core.utils import make_slug
@@ -33,6 +34,14 @@ class Category(models.Model):
 
     def get_absolute_url(self):
         return reverse("catalog:category", args=[self.slug])
+
+    @property
+    def products_count(self):
+        return self.products.filter(is_active=True).count()
+
+    @property
+    def min_price(self):
+        return self.products.filter(is_active=True).aggregate(value=Min("price"))["value"]
 
 
 class Product(models.Model):

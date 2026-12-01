@@ -1,4 +1,4 @@
-from .models import SiteSettings
+from .models import Article, CalculatorPreset, SiteSettings
 
 
 def site_context(request):
@@ -10,4 +10,6 @@ def site_context(request):
         "site": SiteSettings.load(),
         "cart": Cart(request),
         "nav_categories": Category.objects.filter(is_active=True),
+        "nav_articles": Article.objects.filter(is_published=True)[:4],
+        "nav_presets": CalculatorPreset.objects.filter(is_active=True),
     }

@@ -1,0 +1,25 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Строительство домов — {{ site.short_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumbs">
+        <a href="{% url 'core:home' %}">Главная</a><span>/</span><span>Строительство домов</span>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="construction">
+        <div class="construction__icon">
+            <svg viewBox="0 0 64 64" width="48" height="48"><path fill="currentColor" d="M32 4L4 20v8l28 16 28-16v-8L32 4zm0 8l16 9-16 9-16-9 16-9zm-20 19v8l20 12 20-12v-8L32 44 12 31z"/></svg>
+        </div>
+        <h1>Строительство домов</h1>
+        <p>Раздел находится в разработке. Мы готовим информацию о строительстве домов из бруса, каркасных домов и проектах под ключ.</p>
+        <div class="construction__badge">Скоро открытие</div>
+        <p style="margin-top:24px;color:var(--muted)">По вопросам строительства звоните или оставьте заявку.</p>
+        <a href="{% url 'core:contacts' %}" class="btn btn--primary" style="margin-top:16px">Связаться с нами</a>
+    </div>
+</section>
+{% endblock %}

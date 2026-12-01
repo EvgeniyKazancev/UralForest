@@ -1,27 +1,35 @@
-{% comment %}Универсальная форма заявки. Параметры: kind, title, button, compact{% endcomment %}
+{% comment %}Универсальная форма заявки. Параметры: kind, title, button, compact, phone_only{% endcomment %}
 <form action="{% url 'core:lead' %}" method="post" class="lead-form {% if compact %}lead-form--compact{% endif %}" data-lead-form>
     {% csrf_token %}
     <input type="hidden" name="kind" value="{{ kind|default:'callback' }}">
     {% if title %}<p class="lead-form__title">{{ title }}</p>{% endif %}
+    {% if phone_only %}
+    <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="form-control" data-phone required>
+    {% else %}
     <div class="lead-form__row">
         <input type="text" name="name" placeholder="Ваше имя" class="form-control" required>
         <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="form-control" data-phone required>
     </div>
+    {% endif %}
     {% if not compact %}
     <input type="text" name="material" placeholder="Материал или объём (необязательно)" class="form-control">
     {% endif %}
+    {% if not phone_only %}
     <select name="contact_method" class="form-control">
         <option value="phone">Звонок</option>
-        <option value="whatsapp">WhatsApp</option>
+        <option value="max">MAX</option>
         <option value="telegram">Telegram</option>
     </select>
+    {% endif %}
     {% if not compact %}
     <textarea name="message" rows="3" placeholder="Комментарий" class="form-control"></textarea>
     {% endif %}
+    {% if not phone_only %}
     <label class="checkbox">
         <input type="checkbox" name="consent" checked required>
         <span>Согласен на обработку персональных данных</span>
     </label>
+    {% endif %}
     <button type="submit" class="btn btn--primary btn--block">{{ button|default:"Отправить заявку" }}</button>
     <p class="lead-form__note" data-lead-note hidden></p>
 </form>

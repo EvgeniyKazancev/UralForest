@@ -1,9 +1,9 @@
-<div class="modal" id="modal-callback" aria-hidden="true">
+﻿<div class="modal" id="modal-callback">
     <div class="modal__overlay" data-modal-close></div>
     <div class="modal__dialog">
-        <button type="button" class="modal__close" data-modal-close aria-label="Закрыть">&times;</button>
-        <h3 class="modal__title">Заказать звонок</h3>
-        <p class="modal__subtitle">Оставьте телефон — перезвоним и ответим на вопросы.</p>
-        {% include "partials/lead_form.html" with kind="callback" button="Жду звонка" compact=True %}
+        <button type="button" class="modal__close" data-modal-close>&times;</button>
+        <p class="modal__title">Заказать звонок</p>
+        <p class="modal__subtitle" style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Мы перезвоним вам</p>
+        {% include "partials/lead_form.html" with kind="callback" button="Перезвоните мне" compact=True %}
     </div>
 </div>
